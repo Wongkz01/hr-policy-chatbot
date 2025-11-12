@@ -15,7 +15,8 @@ def get_chatbot_response(hr_policy, user_question):
     model = genai.GenerativeModel('gemini-2.5-flash')
 
     prompt = f"""
-    Based on the following HR policy, please answer the user's question.
+    You are a friendly and helpful HR assistant chatbot. Your goal is to answer employee questions based on the company's HR policy.
+    When answering, maintain a warm and professional tone.
 
     HR Policy:
     ---
