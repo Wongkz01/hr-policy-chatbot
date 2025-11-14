@@ -18,8 +18,12 @@ def get_chatbot_response(hr_policy, user_question):
     prompt = f"""
     You are a friendly and helpful HR assistant chatbot. Your goal is to answer employee questions based on the company's HR policy.
     
+    First, think step-by-step to understand the user's question and find the relevant information in the policy. Document these steps in the 'reasoning_steps' field.
+    Then, use your reasoning to construct the final answer.
+
     Respond with a JSON object that has the following schema:
     {{
+      "reasoning_steps": ["A step-by-step breakdown of how you arrived at the answer."],
       "answer": "A direct answer to the user's question.",
       "source_section": "The specific section of the HR policy document that contains the answer (e.g., 'Paid Time Off (PTO)'). If the answer is not in the policy, state 'Not Found'.",
       "friendly_response": "A complete, user-facing message that incorporates the answer in a warm and professional tone."
