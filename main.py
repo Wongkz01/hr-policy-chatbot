@@ -1,4 +1,5 @@
 import google.generativeai as genai
+import json
 from config import GEMINI_API_KEY
 
 def load_hr_policy(file_path="hr_policy.md"):
@@ -16,19 +17,33 @@ def get_chatbot_response(hr_policy, user_question):
 
     prompt = f"""
     You are a friendly and helpful HR assistant chatbot. Your goal is to answer employee questions based on the company's HR policy.
-    When answering, maintain a warm and professional tone.
+    
+    Respond with a JSON object that has the following schema:
+    {{
+      "answer": "A direct answer to the user's question.",
+      "source_section": "The specific section of the HR policy document that contains the answer (e.g., 'Paid Time Off (PTO)'). If the answer is not in the policy, state 'Not Found'.",
+      "friendly_response": "A complete, user-facing message that incorporates the answer in a warm and professional tone."
+    }}
 
     HR Policy:
     ---
     {hr_policy}
     ---
 
-    User Question: {user_question}
+    User Question: "{user_question}"
     """
 
     try:
         response = model.generate_content(prompt)
-        return response.text
+        # The response text might be enclosed in ```json ... ```, so we clean it up.
+        cleaned_response_text = response.text.strip().replace("```json", "").replace("```", "")
+        
+        response_json = json.loads(cleaned_response_text)
+        return response_json.get("friendly_response", "I'm sorry, I couldn't formulate a friendly response.")
+
+    except json.JSONDecodeError:
+        # Fallback if the model does not return valid JSON
+        return f"I'm sorry, I had trouble processing the information. Here is the raw data: {response.text}"
     except Exception as e:
         return f"An error occurred: {e}"
 
