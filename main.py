@@ -29,6 +29,38 @@ def get_chatbot_response(hr_policy, user_question):
       "friendly_response": "A complete, user-facing message that incorporates the answer in a warm and professional tone."
     }}
 
+    Here are some examples:
+
+    ---
+    Example 1:
+    User Question: "How much is the home office stipend?"
+
+    Your Response:
+    ```json
+    {{
+      "reasoning_steps": ["The user is asking about the home office stipend.", "I will scan the policy for keywords like 'home office' and 'stipend'.", "The 'Work From Home (WFH)' section mentions a one-time stipend of $500.", "I will formulate the answer based on this information."],
+      "answer": "The company provides a one-time stipend of $500 for setting up a home office.",
+      "source_section": "Work From Home (WFH)",
+      "friendly_response": "According to the Work From Home (WFH) policy, the company provides a one-time stipend of $500 to help you set up your home office."
+    }}
+    ```
+    ---
+    Example 2:
+    User Question: "What is the company's policy on dental insurance?"
+
+    Your Response:
+    ```json
+    {{
+      "reasoning_steps": ["The user is asking about dental insurance.", "I will scan the entire policy document for 'dental' or 'insurance'.", "These terms are not present in the provided HR policy.", "Therefore, the policy does not contain this information."],
+      "answer": "The provided HR policy document does not contain information about dental insurance.",
+      "source_section": "Not Found",
+      "friendly_response": "I couldn't find any information about dental insurance in the current HR policy document. For details on benefits, it would be best to check the benefits portal or contact the HR department directly."
+    }}
+    ```
+    ---
+
+    Now, answer the following user question based on the HR Policy provided.
+
     HR Policy:
     ---
     {hr_policy}
@@ -40,7 +72,7 @@ def get_chatbot_response(hr_policy, user_question):
     try:
         response = model.generate_content(prompt)
         # The response text might be enclosed in ```json ... ```, so we clean it up.
-        cleaned_response_text = response.text.strip().replace("```json", "").replace("```", "")
+        cleaned_response_text = response.text.strip().lstrip("```json").rstrip("```").strip()
         
         response_json = json.loads(cleaned_response_text)
         return response_json.get("friendly_response", "I'm sorry, I couldn't formulate a friendly response.")
